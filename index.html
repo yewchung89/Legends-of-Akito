@@ -47,15 +47,15 @@ p{margin:2px 10px;font-size:12px}
 #menu .row button{border:1px solid #ffd35a;border-radius:6px;background:#21185fe8;padding:8px;color:#fff}
 #menu .row img{height:min(25vw,34vh);filter:drop-shadow(0 5px 5px #0009)}
 #menu .helpText{max-height:70%;overflow:auto;touch-action:pan-y;max-width:min(650px,88vw);padding:12px 18px;border:1px solid #ffd35a;border-radius:8px;background:#100d36eF;text-align:left;font-size:clamp(11px,1.5vw,16px);line-height:1.65}
-#pauseMenu{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#07051dcc;backdrop-filter:blur(4px);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-#pauseMenu.show{display:flex}
-#pauseMenu .pausePanel{width:min(360px,88vw);padding:24px 20px;border:2px solid #ffd35a;border-radius:10px;background:linear-gradient(145deg,#282078,#100d36);box-shadow:0 12px 40px #000b;display:flex;flex-direction:column;gap:10px} #pauseMain,#pauseHelpPanel{display:flex;flex-direction:column;gap:10px} #pauseHelpPanel .helpText{max-height:52vh;overflow:auto;text-align:left;line-height:1.7;font-size:clamp(12px,2.8vw,15px);padding:12px;border:1px solid #ffd35a;border-radius:7px;background:#100d36} #pauseHelpPanel h2{font-size:clamp(20px,5vw,28px)}
-#pauseMenu h2{margin:0 0 8px;color:#ffd35a;font:clamp(24px,5vw,36px) "Press Start 2P",monospace}
-#pauseMenu button{padding:10px;border:1px solid #ffd35a;border-radius:5px;background:#21185f;color:white;font:18px "ZCOOL QingKe HuangYou",system-ui}
+:is(#pauseMenu,#endMenu){position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#07051dcc;backdrop-filter:blur(4px);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+:is(#pauseMenu,#endMenu).show{display:flex}
+:is(#pauseMenu,#endMenu) .pausePanel{width:min(360px,88vw);padding:24px 20px;border:2px solid #ffd35a;border-radius:10px;background:linear-gradient(145deg,#282078,#100d36);box-shadow:0 12px 40px #000b;display:flex;flex-direction:column;gap:10px} #pauseMain,#pauseHelpPanel{display:flex;flex-direction:column;gap:10px} #pauseHelpPanel .helpText{max-height:52vh;overflow:auto;text-align:left;line-height:1.7;font-size:clamp(12px,2.8vw,15px);padding:12px;border:1px solid #ffd35a;border-radius:7px;background:#100d36} #pauseHelpPanel h2{font-size:clamp(20px,5vw,28px)}
+:is(#pauseMenu,#endMenu) h2{margin:0 0 8px;color:#ffd35a;font:clamp(24px,5vw,36px) "Press Start 2P",monospace}
+:is(#pauseMenu,#endMenu) button{padding:10px;border:1px solid #ffd35a;border-radius:5px;background:#21185f;color:white;font:18px "ZCOOL QingKe HuangYou",system-ui}
 #f .b.sm{position:absolute;width:calc(var(--u)*5.8);height:calc(var(--u)*4.2);bottom:calc(var(--u)*24);border-radius:5px;border:1px solid #ffd35a;background:linear-gradient(#4a369b,#171044);font:700 calc(var(--u)*1.55) system-ui;color:#fff;box-shadow:0 2px 4px #0009}
 #esc,#snd{z-index:4;top:auto;bottom:10px;padding:6px 12px;font-size:14px;border-color:#ffd35a;background:#14103ce8;color:#ffd35a}
 #esc{left:calc(50% - 70px)}#snd{left:calc(50% + 6px)}
-@media(orientation:portrait){#pauseMenu .pausePanel{gap:8px;padding:18px}#esc,#snd{top:4px;bottom:auto}}
+@media(orientation:portrait){:is(#pauseMenu,#endMenu) .pausePanel{gap:8px;padding:18px}#esc,#snd{top:4px;bottom:auto}}
 
 #subtitle{position:fixed;left:50%;bottom:calc(16% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;max-width:88vw;padding:8px 18px;border:2px solid #ffd35a;border-radius:8px;background:#100d2de8;color:#fff;font:700 clamp(14px,2.2vw,25px) system-ui;text-align:center;text-shadow:2px 2px #000;opacity:0;pointer-events:none;transition:opacity .12s}#subtitle.show{opacity:1}@media(orientation:portrait){#subtitle{bottom:22%}}
 
@@ -188,9 +188,9 @@ body.selecting #wrap{bottom:0}
 html,body,#wrap{background:#000!important}
 #menu.sub,#menu.sub[data-page],#menu .scr{background:#000!important}
 #menu[data-page="team"]{background:#000!important}
-#pauseMenu{background:#000d!important}
-#pauseMenu .pausePanel,#pauseHelpPanel .helpText,#menu .helpText,#subtitle{background:#0c0c0c!important}
-#pauseMenu button{background:#1a1a1a!important}
+:is(#pauseMenu,#endMenu){background:#000d!important}
+:is(#pauseMenu,#endMenu) .pausePanel,#pauseHelpPanel .helpText,#menu .helpText,#subtitle{background:#0c0c0c!important}
+:is(#pauseMenu,#endMenu) button{background:#1a1a1a!important}
 #esc,#snd{background:#111e!important}
 #menu .scr .nav button:not(.go),#menu .scr .rule,#menu .scr .stages button{background:#141414!important;border-color:#777!important}
 /* 选人格子：头像贴满整格 */
@@ -204,10 +204,14 @@ html,body,#wrap{background:#000!important}
 #menu .scr .pick button b,#menu .scr .trio .slot b{position:absolute;left:0;right:0;bottom:0;padding:2px 0;background:#000b;font-size:clamp(10px,min(1.5vw,3vh),20px);line-height:1.3;white-space:nowrap}
 #menu .scr .pick button i,#menu .scr .trio .slot.full i{position:absolute;top:0;left:0;z-index:1;padding:2px 7px;background:#000c;font-size:clamp(12px,min(1.8vw,3.5vh),22px)}
 @media(orientation:portrait){#menu .scr .pick{grid-template-columns:repeat(5,minmax(0,1fr))}#menu .scr .trio{width:min(80vw,45vh)}}
+#endMenu{align-items:flex-end;background:#0003!important;backdrop-filter:none;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#pauseHelpPanel .helpText{max-height:55vh;overflow:auto;touch-action:pan-y;text-align:left}
+.helpText h3{margin:12px 0 2px;color:#ffd35a;font-size:1.1em}
 </style>
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas>
 <div id="menu"></div></div>
 <button id="esc">暂停</button><button id="snd">声音开</button><div id="subtitle" aria-live="polite"></div>
+<div id="endMenu"><div class="pausePanel"><button id="rematchBtn">再战一场</button><button id="reteamBtn">换队伍</button><button id="endHomeBtn">返回主菜单</button></div></div>
 <div id="pauseMenu" aria-hidden="true"><div class="pausePanel"><div id="pauseMain"><h2>PAUSED</h2><button id="resumeGame">继续游戏</button><button id="pauseHelpBtn">操作说明</button><button id="restartGame">重新开始</button><button id="quitGame">返回主菜单</button></div><div id="pauseHelpPanel" style="display:none"><h2>操作说明</h2><div class="helpText">左侧摇杆移动、下蹲及后退防御。<br>□ 轻拳　△ 重拳　× 轻脚　○ 重脚<br>×+○ 超必杀（需能量）　□+× 翻滚<br><br>键盘：WASD 移动，J/I/K/L 攻击。<br><br>Team Battle：倒下后换下一人。<br>换人式：按 X 或「换人」切换。<br>援护式：按 X 或「援护」呼叫队友。</div><button id="pauseHelpBack">返回暂停菜单</button></div></div></div>
 <div id="pad"><div class="side"><div id="d"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#17152b" fill-opacity=".68" stroke="#ffd35a" stroke-opacity=".85" stroke-width="2"/><circle cx="50" cy="50" r="29" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="3 5"/><path d="M50 8V92M8 50H92" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.5"/></svg><i id="knob"></i></div></div><div class="side"><div id="f"><button id="superBtn" type="button" aria-label="超必杀（× 加 ○）">必杀</button><button id="teamAction" type="button" aria-label="切换队友或呼唤队友援护">SWITCH</button><div class="b" data-k="tri" style="left:31%;top:0"><svg viewBox="0 0 32 32" stroke="#3fe0a8"><path d="M16 4L29 26H3z"/></svg></div><div class="b" data-k="sq" style="left:0;top:31%"><svg viewBox="0 0 32 32" stroke="#ff86d3"><path d="M5 5h22v22H5z"/></svg></div><div class="b" data-k="o" style="right:0;top:31%"><svg viewBox="0 0 32 32" stroke="#ff5f66"><circle cx="16" cy="16" r="12"/></svg></div><div class="b" data-k="x" style="left:31%;bottom:0"><svg viewBox="0 0 32 32" stroke="#7aa8ff"><path d="M5 5l22 22M27 5L5 27"/></svg></div>
 </div></div></div>
@@ -247,7 +251,7 @@ const NORMALS={
   clp:['c1',5,5,8,45,300,'low'],chp:['c4',8,8,22,90,260,'up'],clk:['c2',6,5,10,45,270,'low'],chk:['c3',10,7,24,100,320,'low down']
  }
 };
-const POW={you:1.22,akito:1,'91':.79,frog:0.92};
+const POW={you:1.22,akito:1,'91':.70,frog:0.92};
 const SPECIALS={
  akito:{fire:['s17',14,4,24,0,0,'shot'],dp:['c10',4,16,28,140,180,'up down'],sup:['c19',14,6,30,0,0,'shot super']},
  '91':{
@@ -528,7 +532,7 @@ const list=v=='foe'?cpuPick:selecting;
 const mini=(t,a)=>'<p>'+t+'</p><div class="trio">'+a.map((n,j)=>'<span class="slot full"><i>'+(j+1)+'</i>'+pic(n)+'<b>'+NM(n)+'</b></span>').join('')+'</div>';
 menu.innerHTML=
 v=='title'?'<div class="titleRow">'+B('start','开始游戏')+B('help','操作说明')+'</div>':
-v=='help'?page('操作说明','<div class="helpText">左侧摇杆移动，下蹲，后退防御。□ 轻拳　△ 重拳　× 轻脚　○ 重脚<br>×+○ 超必杀（需能量）　□+× 翻滚<br>键盘：WASD 移动，J/I/K/L 攻击。<br><br>Team Battle：倒下后换下一人。<br>换人式：按 X 或“换人”切换。<br>援护式：按 X 或“援护”呼叫队友。</div>',back('title')):
+v=='help'?page('操作说明','<div class="helpText">'+helpHTML(Object.keys(LINES))+'</div>',back('title')):
 v=='rule'?page('比赛规则',[['kof','Team Battle','倒下后换下一人'],['switch','换人式','随时切换队员'],['assist','援护式','呼叫队友攻击']].map(([id,n,d])=>'<button class="rule" data-rule="'+id+'"><b>'+n+'</b><small>'+d+'</small></button>').join(''),back('title')+B('lv','CPU 难度：'+(easy?'简单':hard?'超难':'普通'))):
 sel?page(v=='foe'?'对手队伍':'我方队伍',
 '<div class="trio">'+[0,1,2].map(j=>list[j]?'<button class="slot full" data-go="x'+j+'"><i>'+(j+1)+'</i>'+pic(list[j])+'<b>'+NM(list[j])+' ✕</b></button>':'<span class="slot"><i>'+(j+1)+'</i><em>未选</em></span>').join('')+'</div><p class="hint">按出场顺序点选；点上面的格子取消</p><div class="pick">'+Array.from({length:9},(_,k)=>{const n=roster[k];if(!n)return '<span class="lock">？</span>';const at=list.map((m,j)=>m==n?j+1:0).filter(x=>x);return '<button data-pick="'+n+'"'+(at.length||v=='foe'&&selecting.includes(n)?' disabled':'')+'>'+(at.length?'<i>'+at.join(' ')+'</i>':'')+pic(n)+'<b>'+NM(n)+'</b></button>'}).join('')+'</div>',
@@ -550,11 +554,27 @@ else show(g)};}
 PREVIEW_ART.frog=[S.frog.s0.i];PREVIEW_ART.you=[S.you.s0.i];
 function beginFight(){boom=0;playerTeam=selecting.slice(0,3);cpuTeam=cpuPick.slice();round=1;on=true;pausedGame=false;menu.style.display='none';pad.style.display='flex';esc.style.display=snd.style.display='block';showActionButton();start()}
 function showActionButton(){const a=document.getElementById('teamAction');a.onclick=()=>teamAction();a.textContent=rule=='switch'?'SWITCH':'ASSIST';a.setAttribute('aria-label',rule=='switch'?'切换队友':'呼唤队友援护攻击');a.style.display=rule=='kof'?'none':'block'}
+// ===== 结算画面 =====
+function showResult(){endMenu.classList.add('show');pad.style.display=esc.style.display='none';for(const k in touch)touch[k]=0;rematchBtn.focus()}
+rematchBtn.onclick=()=>{endMenu.classList.remove('show');stopVoice();P.forEach(p=>p.w=0);round=1;introPlayed=false;pad.style.display='flex';showActionButton();start()};
+reteamBtn.onclick=()=>{stopVoice();home();selecting=[];cpuPick=[];show('team')};
+endHomeBtn.onclick=()=>{stopVoice();home()};
+// ===== 出招表 =====
+function moveList(n){const L=LINES[n]||{},rows=[],add=(cmd,name='飞行道具')=>rows.push(cmd+'：'+name.replace(/！$/,''));
+ if(n=='91'){add('前+□',L.pull);add('下+□',L.bind);add('前+×',L.sweep);add('下+×',L.rain);add('□+△',L.fire);add('前、下、前+△',L.dp);add('跳起后 □+△',L.airWhip)}
+ else if(n=='lei'){add('前+□ 或 下+×',L.fire);add('下+□',L.dp);add('前+×',L.spin);add('前+○','向前闪避');add('后+○','向后闪避');add('下+○','下蹲闪避')}
+ else{add('前+□ 或 下+×',L.fire);add('下+□ 或 前+×',L.dp)}
+ if(MV[n]){add('△+○',MV[n].say[0]);add('靠近时 前+○',MV[n].say[1])}
+ if(n=='frog')add('△+○',L.coin);
+ if(n=='you')add('△+○',L.bat);
+ add('×+○（能量满）','超必杀 '+(L.sup||''));
+ return '<h3>'+NM(n)+'</h3>'+rows.join('<br>')}
+function helpHTML(names){return '左侧摇杆移动，上跳，下蹲，后退防御。“前”指朝向对手。<br>□ 轻拳　△ 重拳　× 轻脚　○ 重脚　□+× 翻滚<br>键盘：WASD 移动，J=□　I=△　K=×　L=○，Esc 或 P 暂停。<br>换人式：按 X 或“换人”切换。援护式：按 X 或“援护”呼叫队友。'+names.map(moveList).join('')}
 show('title');
 cv.onpointerdown=null;
-const home=()=>{show('title');on=false;pausedGame=false;pauseMenu.classList.remove('show');menu.style.display='flex';pad.style.display=esc.style.display=snd.style.display='none';const act=document.getElementById('teamAction');if(act)act.style.display='none';for(const k in touch)touch[k]=0};
-function togglePause(force){if(!on)return;pausedGame=force===undefined?!pausedGame:force;if(pausedGame)stopVoice();pauseMenu.classList.toggle('show',pausedGame);pauseMenu.setAttribute('aria-hidden',String(!pausedGame));esc.textContent=pausedGame?'继续':'暂停';if(!pausedGame)au()}
-esc.onclick=()=>togglePause();resumeGame.onclick=()=>togglePause(false);pauseHelpBtn.onclick=()=>{pauseMain.style.display='none';pauseHelpPanel.style.display='flex'};pauseHelpBack.onclick=()=>{pauseHelpPanel.style.display='none';pauseMain.style.display='flex'};restartGame.onclick=()=>{P.forEach(p=>p.w=0);round=1;introPlayed=false;start()};quitGame.onclick=home;
+const home=()=>{endMenu.classList.remove('show');show('title');on=false;pausedGame=false;pauseMenu.classList.remove('show');menu.style.display='flex';pad.style.display=esc.style.display=snd.style.display='none';const act=document.getElementById('teamAction');if(act)act.style.display='none';for(const k in touch)touch[k]=0};
+function togglePause(force){if(!on||endMenu.classList.contains('show'))return;pausedGame=force===undefined?!pausedGame:force;if(pausedGame)stopVoice();pauseMenu.classList.toggle('show',pausedGame);pauseMenu.setAttribute('aria-hidden',String(!pausedGame));esc.textContent=pausedGame?'继续':'暂停';if(!pausedGame)au()}
+esc.onclick=()=>togglePause();resumeGame.onclick=()=>togglePause(false);pauseHelpBtn.onclick=()=>{pauseHelpPanel.querySelector('.helpText').innerHTML=helpHTML([P[0].n]);pauseMain.style.display='none';pauseHelpPanel.style.display='flex'};pauseHelpBack.onclick=()=>{pauseHelpPanel.style.display='none';pauseMain.style.display='flex'};restartGame.onclick=()=>{P.forEach(p=>p.w=0);round=1;introPlayed=false;start()};quitGame.onclick=home;
 snd.onclick=()=>{mute=!mute;if(mute)stopVoice();au();snd.textContent=mute?'声音关':'声音开'};
 addEventListener('keydown',e=>{if(AC)au();if((e.code==='Escape'||e.code==='KeyP')&&on){e.preventDefault();togglePause()}});
 const set=(p,st,m)=>{p.st=st;p.c=0;p.m=m||null;p.hit=false};
@@ -709,7 +729,7 @@ const SIZE={sora:.9,alo:.9,nixon:.94,quan:.9,lei:.93};
 function sprite(n,k,x,y,f,sc=1){const s=S[n][k];sc*=SIZE[n]||1;g.save();g.translate(x,y);g.scale(f*sc,sc);g.drawImage(f<0&&s.m||s.i,-s.x,-s.y);g.restore()}
 function txt(s,x,y,sz,al='center',col='#fff'){g.font=sz+'px "ZCOOL QingKe HuangYou",system-ui';g.textAlign=al;g.lineWidth=6;g.strokeStyle='#12104a';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
 function update(){t++;if(msg.includes('胜')||msg=='平局')endT++;annTick();if(slow>0)slow--;if(koT>0)koT--;if(win&&koT==50)playVoice(win.n,'win');if(freeze>0){freeze--;return}
-if(pause>0){if(--pause==0){if(msg=='K.O.')nextMember();else if(msg.includes('胜')||msg=='平局')home();else{msg='';if(introCutsceneActive){introCutsceneActive=false;esc.style.display=snd.style.display='block'}}}
+if(pause>0){if(--pause==0){if(msg=='K.O.')nextMember();else if(msg.includes('胜')||msg=='平局')showResult();else{msg='';if(introCutsceneActive){introCutsceneActive=false;esc.style.display=snd.style.display='block'}}}
 if(msg.startsWith('第'))return}
 const over=msg.includes('胜')||msg=='平局'||msg=='K.O.';
 const sq=P.find(p=>p.seq);if(sq&&!over){seqStep(sq);return}
