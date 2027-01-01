@@ -270,10 +270,15 @@ function tone(type,f,f2,dur,vol,at=0){if(!AC||mute)return;const t0=at||AC.curren
 function noise(dur,vol,hz,hz2=hz,at=0){if(!AC||mute)return;const t0=at||AC.currentTime,n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g2=AC.createGain();n.buffer=NZ;fl.type='bandpass';fl.frequency.setValueAtTime(hz,t0);fl.frequency.exponentialRampToValueAtTime(hz2,t0+dur);g2.gain.setValueAtTime(vol,t0);g2.gain.exponentialRampToValueAtTime(.001,t0+dur);n.connect(fl).connect(g2).connect(AC.destination);n.start(t0,0,dur)}
 const SFX={swing:()=>noise(.12,.25,600,2500),hit:()=>{noise(.1,.7,900,200);tone('square',180,50,.12,.25)},heavy:()=>{noise(.25,1,600,100);tone('sawtooth',140,30,.3,.45)},block:()=>tone('square',900,500,.07,.18),jump:()=>tone('square',220,520,.12,.08),fire:()=>noise(.5,.6,300,2500),sup:()=>{tone('sawtooth',100,1600,.6,.3);noise(.9,.7,200,4000)},ko:()=>{tone('sawtooth',400,40,1.2,.4);noise(.8,.7,500,60)}};
 // 录音音效（sfx 文件夹）。载入失败时用原来的合成音效
-const SMP={"hit": ["hit1", "hit2", "hit3", "hit4", "hit5", "hit6", "hit7"], "kick": ["kick1", "kick2"], "heavy": ["heavy1", "heavy2"], "block": ["block1"], "swing": ["swing1", "swing2", "swing3"], "jump": ["jump1"], "fall": ["fall1"], "throw": ["throw1"], "slide": ["slide1", "slide2"], "dash": ["dash1"], "walk": ["walk1", "walk2"], "effort": ["effort1", "effort2", "effort3", "effort4", "effort5", "effort6"], "hurt": ["hurt1", "hurt2", "hurt3", "hurt4"], "femE": ["femE1", "femE2", "femE3", "femE4"], "femH": ["femH1"], "boom": ["boom1", "boom2", "boom3"], "bigboom": ["bigboom1", "bigboom2"], "thunder": ["thunder1"], "storm": ["storm1"], "flame": ["flame1"], "ignite": ["ignite1"], "magic": ["magic1", "magic2"], "shot": ["shot1", "shot2", "shot3"], "spin": ["spin1"]},smpBuf={},smpLast={};let smpStarted=false;
+const SMP={"hit": ["hit1", "hit2", "hit3", "hit4", "hit5", "hit6", "hit7"], "kick": ["kick1", "kick2"], "heavy": ["heavy1", "heavy2"], "block": ["block1"], "swing": ["swing1", "swing2", "swing3"], "jump": ["jump1"], "fall": ["fall1"], "throw": ["throw1"], "slide": ["slide1", "slide2"], "dash": ["dash1"], "walk": ["walk1", "walk2"], "effort": ["effort1", "effort2", "effort3", "effort4", "effort5", "effort6"], "hurt": ["hurt1", "hurt2", "hurt3", "hurt4"], "femE": ["femE1", "femE2", "femE3", "femE4"], "femH": ["femH1"], "boom": ["boom1", "boom2", "boom3"], "bigboom": ["bigboom1", "bigboom2"], "thunder": ["thunder1"], "storm": ["storm1"], "flame": ["flame1"], "ignite": ["ignite1"], "magic": ["magic1", "magic2"], "shot": ["shot1", "shot2", "shot3"], "spin": ["spin1"], "whip": [1,2,3,4,5,6].map(i=>"whip sound effects_"+i)},smpBuf={},smpLast={};let smpStarted=false;
 function loadSfx(){if(smpStarted||!AC)return;smpStarted=true;for(const list of Object.values(SMP))for(const n of list)fetch('sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>AC.decodeAudioData(a)).then(b=>smpBuf[n]=b).catch(()=>{})}
-function play(g,delay=0){if(!AC||mute)return false;const l=(SMP[g]||[]).filter(n=>smpBuf[n]);if(!l.length)return false;const t0=AC.currentTime+delay;
- if(t0-(smpLast[g]||-9)<.07)return true;smpLast[g]=t0;const src=AC.createBufferSource();src.buffer=smpBuf[l[Math.random()*l.length|0]];src.connect(AC.destination);src.start(t0);return true}
+// 91 挥鞭声：六个录音随机轮换。WHIPAT 是每个录音里鞭响的秒数，用来跳过前面的空白，让鞭响对上出招
+const WHIPAT=[.09,.58,1.23,.35,.66,.53],WHIPMOVES=['lp','hp','hk','clp','chp','chk','jlp','jhp','fire','dp','sup','sweep','bind','pull','rain','airWhip'];let whipLast=-1;
+function whip(lead=.1){if(!AC||mute)return false;const l=SMP.whip.map((n,i)=>i).filter(i=>smpBuf[SMP.whip[i]]);if(!l.length)return false;
+ const o=l.length>1?l.filter(i=>i!=whipLast):l,i=o[Math.random()*o.length|0];whipLast=i;const src=AC.createBufferSource();src.buffer=smpBuf[SMP.whip[i]];src.connect(AC.destination);src.start(AC.currentTime+Math.max(0,lead-WHIPAT[i]),Math.max(0,WHIPAT[i]-lead));return true}
+const whipMove=(p,m)=>p.n=='91'&&WHIPMOVES.includes(m)&&whip(moveData(p,m)[1]/60);
+function play(g,delay=0,vol=1){if(!AC||mute)return false;const l=(SMP[g]||[]).filter(n=>smpBuf[n]);if(!l.length)return false;const t0=AC.currentTime+delay;
+ if(t0-(smpLast[g]||-9)<.07)return true;smpLast[g]=t0;const src=AC.createBufferSource();src.buffer=smpBuf[l[Math.random()*l.length|0]];let out=AC.destination;if(vol!=1){out=AC.createGain();out.gain.value=vol;out.connect(AC.destination)}src.connect(out);src.start(t0);return true}
 const SFXMAP={hit:'hit',heavy:'heavy',block:'block',swing:'swing',jump:'jump',fire:'shot',sup:'magic',ko:'bigboom',boom:'boom',throw:'throw',kick:'kick'};
 const sfx=n=>{if(!play(SFXMAP[n]||n)){const f=SFX[n]||SFX.heavy;f()}};
 // 出招时的吼声（91 用女声）
@@ -328,7 +333,7 @@ function playVoice(n,k){const text=LINES[n]&&LINES[n][k];if(text)speak(text,VOIC
 // 各角色专属招式音效（叠加在原有音效上）
 const SIG={akito:{fire:'flame',dp:'flame',sup:'ignite'},'91':{fire:'thunder',dp:'thunder',sweep:'thunder',bind:'thunder',pull:'thunder',rain:'thunder',airWhip:'thunder',sup:'storm'},
  frog:{coin:'magic',dp:'magic',sup:'bigboom'},you:{bat:'swing',dp:'swing',sup:'boom',fire:'swing'},sora:{fire:'flame',dp:'swing',sup:'ignite'},alo:{dp:'spin',fire:'shot',sup:'magic'},lei:{fire:'shot',spin:'spin',sup:'magic'}};
-function charSfx(n,m){const g=(SIG[n]||{})[m];if(g&&play(g))return;if(!AC||mute||!['fire','dp','sup','bat','coin','sweep','bind','pull','rain','airWhip','spin'].includes(m))return;const t0=AC.currentTime,big=m=='sup'?2:1;
+function charSfx(n,m){const g=(SIG[n]||{})[m];if(g&&play(g,0,g=='thunder'?.4:1))return;if(!AC||mute||!['fire','dp','sup','bat','coin','sweep','bind','pull','rain','airWhip','spin'].includes(m))return;const t0=AC.currentTime,big=m=='sup'?2:1;
  if(n=='nixon'){for(const f of[196,247,294,392])tone('sawtooth',f*(m=='sup'?1.5:1),f,.25*big,.08)}
  if(n=='lei'){if(m=='dp'){tone('sawtooth',95,55,.45,.35);noise(.4,.35,200,500)}else noise(.08*big,.3,2500,6000)}
  if(n=='quan'){tone('square',120,60,.3*big,.25);tone('sine',880,1760,.18*big,.12)}
@@ -591,7 +596,7 @@ const MV={akito:{c4:'dash',th:'throw',say:['烈焰衝刺！','火焰背摔！']}
 const ART=['dash','throw','spank','slap','seq'];
 const SEQ={spank:{f:[1,2,3,2,3,2,3,4],d:[24,10,10,9,10,9,16,40],dmg:200,hits:[2,4,6],end:150},slap:{f:[1,2,3,2,3,4],d:[22,16,14,10,18,44],dmg:230,hits:[1,2,3,4],end:200,stun:true},dash:{f:[3,4,5],d:[18,24,34],dmg:200,hits:[1],end:99},throw:{f:[0,1,2,3,4,5],d:[14,14,14,16,24,34],dmg:230,hits:[4],end:-165}};
 const clampX=(x,a,b)=>Math.max(a,Math.min(b,x));
-function startSeq(p,e,k){p.x=clampX(p.x,p.f>0?260:420,p.f>0?860:1020);e.x=p.x+110*p.f;p.y=e.y=p.vy=e.vy=p.vx=e.vx=0;set(p,'seq');set(e,'held');p.seq={k,i:0,c:0};p.art=[k,SEQ[k].f[0]];e.art=null;shots=[];freeze=8;sfx('throw')}
+function startSeq(p,e,k){p.x=clampX(p.x,p.f>0?260:420,p.f>0?860:1020);e.x=p.x+110*p.f;p.y=e.y=p.vy=e.vy=p.vx=e.vx=0;set(p,'seq');set(e,'held');p.seq={k,i:0,c:0};p.art=[k,SEQ[k].f[0]];e.art=null;shots=[];freeze=8;if(!(k=='spank'&&whip(.1)))sfx('throw')}
 const VIC={"spank": [null, ["s9", 150, 170, 0, 1, 0], ["s9", 160, 155, 68, 1, 0], ["s9", 142, 150, 76, 1, 0], ["c16", 190, 0, 0, -1, 0]], "slap": [null, ["s9", 170, 175, 0, -1, 0], ["s9", 168, 175, 12, -1, 0], ["s9", 175, 175, -14, -1, 0], ["c16", 190, 0, 0, -1, 0]],"throw": [["s9", 95, 152, 0, 1, 1], ["s9", 128, 147, -12, 1, 1], ["s9", 92, 215, -28, 1, 1], ["s9", -12, 235, -100, 1, 1], ["s9", 75, 140, 150, 1, 1], ["c16", 75, 0, 0, -1, 0]], "dash": [null, null, null, ["s9", 140, 185, 20, -1, 0], ["s9", 150, 55, 90, -1, 0], ["c16", 99, 0, 0, -1, 0]]};
 // Akito 抱摔 12 格
 const TH12=[["img/fb8ee4c18cbf.webp", 175, 369], ["img/7cd0b67e7dff.webp", 173, 362], ["img/5abb9ef4bba0.webp", 198, 358], ["img/ef9b5254bdeb.webp", 159, 301], ["img/d88e03d010c5.webp", 193, 384], ["img/14575a807cf6.webp", 161, 399], ["img/0bf332e909b4.webp", 161, 405], ["img/729031c63d6f.webp", 221, 346], ["img/b88c7196ee60.webp", 241, 419], ["img/0563020bd44b.webp", 269, 355], ["img/fb925fb019ab.webp", 304, 295], ["img/50799829fbcb.webp", 179, 443]].map(([u,x,y])=>({i:img(u),x,y}));
@@ -622,7 +627,7 @@ if(k=='c16'){sprite(e.n,k,x,FL,p.f*face);return}if(e.n=='sora'||e.n=='alo'||e.n=
   g.save();g.translate(x,FL-h);g.rotate(r*p.f*Math.PI/180);g.scale(fc*z,z);g.drawImage(fc<0&&q.m||q.i,-q.x,-q.i.naturalHeight/2);g.restore();return}
  const bent=rot>30;sprite(e.n,bent?'h2':sk=='slap'&&qs.c<5?'s9':'bd',x,FL,p.f*face);
  if(sk=='spank'&&n==1||sk=='slap'){g.save();g.strokeStyle='#a94cff';g.lineWidth=6;g.shadowColor='#c77aff';g.shadowBlur=12;for(let i=0;i<3;i++){g.beginPath();g.ellipse(x,FL-(bent?150:200)+i*30,62,13,0,0,7);g.stroke()}g.restore()}return}const q=S[e.n][k];if(!q.i.naturalWidth)return;g.save();g.translate(x,FL-h);g.rotate(rot*p.f*Math.PI/180);g.scale(p.f*face*(SIZE[e.n]||1),SIZE[e.n]||1);g.drawImage(q.i,-q.x,-q.y/2);g.restore();if(p.seq.k=='spank'&&n==1||p.seq.k=='slap'){g.save();g.strokeStyle='#a94cff';g.lineWidth=6;g.shadowColor='#c77aff';g.shadowBlur=12;for(let i=0;i<3;i++){g.beginPath();g.ellipse(x,FL-h-35+i*30,62,13,rot*p.f*Math.PI/180,0,7);g.stroke()}g.restore()}}
-function seqStep(p){const e=P[1-p.i],q=p.seq,S_=SEQ[q.k];if(++q.c>=S_.d[q.i]){q.c=0;q.i++;if(S_.hits.includes(q.i)){freeze=7;sfx('heavy');const v=VIC[q.k][S_.f[q.i]];if(v)fx.push({x:p.x+(v[1]-30)*p.f,y:FL-(q.k=='slap'?290:v[2]),c:14,col:'#ffd35a'})}else if(q.i<S_.f.length)sfx('swing')}
+function seqStep(p){const e=P[1-p.i],q=p.seq,S_=SEQ[q.k];if(++q.c>=S_.d[q.i]){q.c=0;q.i++;if(S_.hits.includes(q.i)){freeze=7;sfx('heavy');if(q.k=='spank')whip(0);const v=VIC[q.k][S_.f[q.i]];if(v)fx.push({x:p.x+(v[1]-30)*p.f,y:FL-(q.k=='slap'?290:v[2]),c:14,col:'#ffd35a'})}else if(q.i<S_.f.length&&q.k!='spank')sfx('swing')}
 if(q.i<S_.f.length){p.art=[q.k,S_.f[q.i]];return}
 let d=S_.dmg*.6*POW[p.n];if(easy&&p.cpu)d*=.6;if(hard)d*=p.cpu?1.35:e.cpu?.8:1;p.score+=Math.round(d*10);p.pw=Math.min(100,p.pw+5);e.pw=Math.min(100,e.pw+2);e.hp=Math.max(0,e.hp-d);
 p.seq=p.art=null;set(p,'idle');set(e,'down');if(S_.stun)e.c=-110;e.stun=S_.stun?170:0;e.x=clampX(p.x+S_.end*p.f,90,1190)}
@@ -683,17 +688,18 @@ else if(c1)m=k.d?'dp':'fire';
 else if(punch&&seq('626',24))m='dp';
 else if(punch&&seq('26',20))m='fire';
 else if(!c3&&hitk('sq'))m=cr?'clp':'lp';else if(hitk('tri'))m=cr?'chp':'hp';else if(!c3&&hitk('x'))m=cr?'clk':'lk';else if(hitk('o'))m=cr?'chk':'hk';
-if(m){if(['fire','dp','sup','sweep','bind','pull','rain','airWhip'].includes(m))slow=m=='sup'?8:0;sfx(m=='sup'?'sup':m=='fire'?'fire':'swing');charSfx(p.n,m);moveVoice(p.n,m);playVoice(p.n,m);set(p,'atk',m);p.buf=[];p.q={}}else if(ART.includes(p.st)){}else if(c3)set(p,'roll'),p.q={},play('slide');else if(k.u||ay<-.48){set(p,'jump');sfx('jump');p.vy=24;p.vx=F?8*p.f:B?-8*p.f:0}
+if(m){if(['fire','dp','sup','sweep','bind','pull','rain','airWhip'].includes(m))slow=m=='sup'?8:0;if(!whipMove(p,m)||m=='sup')sfx(m=='sup'?'sup':m=='fire'?'fire':'swing');charSfx(p.n,m);moveVoice(p.n,m);playVoice(p.n,m);set(p,'atk',m);p.buf=[];p.q={}}else if(ART.includes(p.st)){}else if(c3)set(p,'roll'),p.q={},play('slide');else if(k.u||ay<-.48){set(p,'jump');sfx('jump');p.vy=24;p.vx=F?8*p.f:B?-8*p.f:0}
 else if(k.d||ay>.58)p.st=B?'block':'crouch',p.low=1;
 else if(Math.abs(ax)>.12){p.st='walk';const target=ax*7.2;p.moveVX=(p.moveVX||0)+(target-(p.moveVX||0))*.24;p.x+=p.moveVX}else{p.st='idle';p.moveVX=(p.moveVX||0)*.72;if(Math.abs(p.moveVX)<.12)p.moveVX=0;p.x+=p.moveVX}p.low=!!(k.d||ay>.58);p.back=!!B}
-else if(p.st=='jump'){p.back=false;const m=hitk('sq')?'jlp':hitk('tri')?'jhp':hitk('x')?'jlk':hitk('o')?'jhk':p.n=='91'&&hitk('r1')?'airWhip':null;if(p.n=='91'&&c1&&(!p.m||(['jlp','jhp'].includes(p.m)&&p.mc<=8&&!p.hit))){p.m='airWhip';p.mc=0;p.hit=false;p.q={};p.pt={};sfx('swing');playVoice('91','airWhip','空中闪鞭！')}
-else if(m&&!p.m){p.m=m;p.mc=0;p.hit=false;p.q={}}}
+else if(p.st=='jump'){p.back=false;const m=hitk('sq')?'jlp':hitk('tri')?'jhp':hitk('x')?'jlk':hitk('o')?'jhk':p.n=='91'&&hitk('r1')?'airWhip':null;if(p.n=='91'&&c1&&(!p.m||(['jlp','jhp'].includes(p.m)&&p.mc<=8&&!p.hit))){p.m='airWhip';p.mc=0;p.hit=false;p.q={};p.pt={};if(!whipMove(p,'airWhip'))sfx('swing');playVoice('91','airWhip','空中闪鞭！')}
+else if(m&&!p.m){p.m=m;p.mc=0;p.hit=false;p.q={};whipMove(p,m)}}
 else if(p.st=='roll'){p.x+=11*p.f;if(p.c>26)set(p,'idle')}
 else if(p.st=='hurt'||p.st=='guard'){p.x+=p.vx;p.vx*=.85;if(p.c>(p.st=='hurt'?20:14))set(p,'idle')}
 else if(p.st=='down'){if(p.y<=0)p.vx*=.9;p.x+=p.vx;if(p.c>55&&p.hp>0)set(p,'up')}
 else if(p.st=='up'&&p.c>18)set(p,'idle');
 if(p.y>0||p.vy>0){p.y+=p.vy;p.vy-=1.15;p.x+=p.st=='down'?0:p.vx;if(p.y<=0){p.y=p.vy=0;if(p.st=='jump')set(p,'idle')}}
 if(p.m){const[,su,ac,rc,dmg,reach,fl='']=moveData(p,p.m),c=p.st=='jump'?++p.mc:p.c;
+if(p.n=='91'&&p.m=='rain'&&c>su&&c<=su+ac&&(c-su)%10==0)whip(0);
 if(p.n=='akito'&&p.m=='dp'&&c>su&&c<su+12)p.x+=6*p.f;
 if(fl.includes('shot')){if(c==su){const big=fl.includes('super');shots.push({o:p,x:p.x+120*p.f,y:big?190:170,v:(big?14:10)*p.f,dmg:big?280:80,big,c:0})}}
 else if((p.m=='rain'?(!p.lastWhipHit||c-p.lastWhipHit>=8):!p.hit)&&c>su&&c<=su+ac){const dx=(e.x-p.x)*p.f,low=fl.includes('low'),dy=e.y-p.y;
