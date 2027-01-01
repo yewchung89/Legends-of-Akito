@@ -741,11 +741,20 @@ const over=msg.includes('胜')||msg=='平局'||msg=='K.O.';
 const sq=P.find(p=>p.seq);if(sq&&!over){seqStep(sq);return}
 if(!over){step(P[0],P[1]);step(P[1],P[0]);timer--;teamStep();frogFx();}else P.forEach(p=>{if(p.st=='down'){p.c++;p.x+=p.vx;p.vx*=.9;if(p.y>0||p.vy>0){p.y=Math.max(0,p.y+p.vy);p.vy-=1.15}}});
 const[a,b]=P,dx=b.x-a.x;if(Math.abs(dx)<120&&Math.abs(a.y-b.y)<150&&a.st!='roll'&&b.st!='roll'&&a.st!='down'&&b.st!='down'){const push=(120-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push}
-shots=shots.filter(s=>{s.x+=s.v;s.c++;const e=P[1-s.o.i];if(!over&&!(s.ph&&s.c<12)&&Math.abs(e.x-s.x)<(s.big?150:80)&&e.y<(s.big?300:170)&&!['down','up','roll'].includes(e.st)){damage(s.o,e,s.dmg,s.big?'super':'');return false}return s.x>-200&&s.x<1480});
+for(const p of P)if(p.burn>0)p.burn--;
+shots=shots.filter(s=>{s.x+=s.v;s.c++;const e=P[1-s.o.i];if(!over&&!(s.ph&&s.c<12)&&Math.abs(e.x-s.x)<(s.big?150:80)&&e.y<(s.big?300:170)&&!['down','up','roll'].includes(e.st)){damage(s.o,e,s.dmg,s.big?'super':'');if(s.ph&&e.st!='guard'){e.burn=110;sfx('boom')}return false}return s.x>-200&&s.x<1480});
 if(!over&&(P[0].hp<=0||P[1].hp<=0||timer<=0))teamKO();}
 const NAME=p=>p.n=='akito'?'AKITO JIN':NM(p.n);
 function ptx(s,x,y,sz,col,al='left'){g.font=sz+'px "Press Start 2P",monospace';g.textAlign=al;g.lineWidth=5;g.strokeStyle='#14103c';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
 function box(x,y,w,h,fill,line='#fff'){g.fillStyle=fill;g.fillRect(x,y,w,h);g.lineWidth=3;g.strokeStyle=line;g.strokeRect(x,y,w,h)}
+// 凤凰命中后的燃烧画面
+function drawBurn(){const T=performance.now()/90;for(const p of P){if(!(p.burn>0))continue;const lie=p.st=='down'&&p.y<=0,W=lie?230:110,H=lie?40:230,base=FL-p.y;
+g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,p.burn/30);
+const gl=g.createRadialGradient(p.x,base-H/2,10,p.x,base-H/2,170);gl.addColorStop(0,'#ff6a0088');gl.addColorStop(1,'#ff000000');g.fillStyle=gl;g.fillRect(p.x-170,base-H/2-170,340,340);
+for(let i=0;i<14;i++){const x=p.x+((i*37)%100/100-.5)*W,y=base-((i*53)%100/100)*H*.75,h=55+30*Math.sin(T+i*2.1),w=17+5*Math.sin(T*1.3+i),sway=Math.sin(T*.8+i)*12;
+for(const[c,k]of[['#d9260099',1],['#ff8a00aa',.68],['#ffe56acc',.36]]){g.fillStyle=c;g.beginPath();g.moveTo(x-w*k,y);g.quadraticCurveTo(x-w*k*.6,y-h*k*.6,x+sway*k,y-h*k*1.35);g.quadraticCurveTo(x+w*k*.9,y-h*k*.5,x+w*k,y);g.quadraticCurveTo(x,y+w*k*.9,x-w*k,y);g.fill()}
+const u=(T*.12+i*.17)%1;g.fillStyle='#ffd35a';g.fillRect(x+sway,y-u*150,4,4)}
+g.restore()}}
 function hud(){P.forEach((p,i)=>{const mx=(x,w=0)=>i?1280-x-w:x,al=i?'right':'left',s=S[p.n].s0;
 box(mx(14,106),12,106,102,'#111');g.save();g.beginPath();g.rect(mx(17,100),15,100,96);g.clip();g.translate(mx(67),15);g.scale(i?-1:1,1);{const f=FACE[p.n],w=f.naturalWidth;if(w){g.imageSmoothingEnabled=true;g.drawImage(f,0,0,w,w*.96,-50,0,100,96)}}g.restore();
 box(mx(128,452),41,452,30,'#400a20');const v=448*p.hp/1000,gr=g.createLinearGradient(0,43,0,69);gr.addColorStop(0,'#fff27a');gr.addColorStop(1,p.hp>300?'#f0a000':'#e0203c');g.fillStyle=gr;g.fillRect(i?702:578-v,43,v,26);
@@ -811,6 +820,7 @@ for(const a of helpers)if(a){
  g.restore();
 }
  drawPiano();drawLanterns();for(const s of shots){const n=s.o.n,k=n=='lei'?'card':n=='nixon'||n=='quan'?'wave':n=='alo'?(s.burg?'burg':'s13'):n=='sora'?'s13':n=='akito'?(s.big?'s18':'s'+(13+(s.c>>3&1))):(s.big?'s18':'s13'),i=S[n][k].i,sc=s.big||s.burg?1:.65;g.save();g.translate(s.x,FL-s.y);g.scale(Math.sign(s.v)*sc,sc);g.drawImage(i,-i.width/2,-i.height/2);g.restore()}
+drawBurn();
 for(const p of P){if(p.n=='91'&&['fire','dp','sweep','bind','pull','rain','airWhip'].includes(p.m)){const[,su,ac]=moveData(p,p.m);const wc=p.st=='jump'?p.mc:p.c;if(wc>su&&wc<=su+ac){const x1=p.x+58*p.f,y1=FL-p.y-(p.m=='sweep'?155:215),reach=moveData(p,p.m)[5],x2=p.x+Math.min(470,Math.max(180,reach-20))*p.f,y2=FL-p.y-(p.m=='sweep'?185:245)+Math.sin(t*(p.m=='rain'?1.5:.8))*24;g.save();g.lineCap='round';g.beginPath();g.moveTo(x1,y1);if(p.m=='sweep')g.quadraticCurveTo((x1+x2)/2,y1+42,x2,y2);else if(p.m=='rain'){g.quadraticCurveTo((x1+x2)/2,y1-125,x2,y2);g.moveTo(x1,y1+12);g.quadraticCurveTo((x1+x2)/2,y1-55,x2,y2+30)}else g.quadraticCurveTo((x1+x2)/2,y1-90*Math.sin(t*.35),x2,y2);g.strokeStyle=p.m=='bind'?'#d7a4ff':'#a94cff';g.lineWidth=p.m=='rain'?8:12;g.shadowColor='#c77aff';g.shadowBlur=18;g.stroke();g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2,y1-65,x2,y2);g.strokeStyle='#f2dcff';g.lineWidth=3;g.stroke();g.restore()}}}
 for(const p of P)if(p.stun>0){p.stun--;if(p.n=='akito')continue;for(let i=0;i<3;i++){const q=t/9+i*2.1;txt('★',p.x+Math.cos(q)*55,FL-130+Math.sin(q)*16,34,'center','#ffd35a')}}
 fx=fx.filter(f=>{g.strokeStyle=f.col;g.lineWidth=f.c/2;for(let i=0;i<8;i++){const q=i*.8,r=(16-f.c)*5;g.beginPath();g.moveTo(f.x+Math.cos(q)*r,f.y+Math.sin(q)*r);g.lineTo(f.x+Math.cos(q)*(r+30),f.y+Math.sin(q)*(r+30));g.stroke()}return --f.c>0});
