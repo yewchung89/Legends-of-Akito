@@ -609,7 +609,7 @@ function drawThrow(p){const q=p.seq,run=p.st=='seq'&&q,seg=run?THSEG[q.i]:[0],d=
  if(run){const z=SIZE[e.n]||1,fc=-p.f;
   if(k>=9){sprite(e.n,'c16',p.x-165*p.f,FL,p.f)}else{const next=THV[Math.min(9,k+1)],cur=THV[k],w=pos%1,[dx,h,rot]=cur.map((v,i)=>v+(next[i]-v)*w);
    const s=(Math.abs(rot)>60&&S[e.n].k2)||S[e.n].s9||S[e.n].s0,flat=Math.abs(rot)>60,r=flat?rot+90:rot,im=fc<0&&s.m||s.i;
-   g.save();g.translate(p.x+dx*p.f,FL-h);g.rotate(r*p.f*Math.PI/180);g.scale(fc*z,z);g.drawImage(im,-(flat?im.naturalWidth/2:s.x),-im.naturalHeight/2);g.restore()}}
+   g.save();g.translate(p.x+dx*p.f,FL-h);g.rotate(r*p.f*Math.PI/180);g.scale(fc*z,z);g.drawImage(im,-(flat?s.i.naturalWidth/2:s.x),-s.i.naturalHeight/2);g.restore()}}
  if(k<9)man()}
 const HAND91=[73,197];
 function whipRope(p,x,y){const sx=p.x+HAND91[0]*p.f,sy=FL-HAND91[1],ex=x-58*p.f;g.save();g.lineCap='round';for(const[c,w]of[['#3d0a63',11],['#a94cff',6],['#e4b8ff',2]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2,Math.max(sy,y)+22,ex,y);g.stroke()}g.restore()}
@@ -701,7 +701,7 @@ if(p.y>0||p.vy>0){p.y+=p.vy;p.vy-=1.15;p.x+=p.st=='down'?0:p.vx;if(p.y<=0){p.y=p
 if(p.m){const[,su,ac,rc,dmg,reach,fl='']=moveData(p,p.m),c=p.st=='jump'?++p.mc:p.c;
 if(p.n=='91'&&p.m=='rain'&&c>su&&c<=su+ac&&(c-su)%10==0)whip(0);
 if(p.n=='akito'&&p.m=='dp'&&c>su&&c<su+12)p.x+=6*p.f;
-if(fl.includes('shot')){if(c==su){const big=fl.includes('super');shots.push({o:p,x:p.x+120*p.f,y:big?190:170,v:(big?14:10)*p.f,dmg:big?280:80,big,c:0})}}
+if(fl.includes('shot')){if(c==su){const big=fl.includes('super');shots.push({o:p,x:p.x+(big&&p.n=='akito'?20:120)*p.f,ph:big&&p.n=='akito',y:big?190:170,v:(big?14:10)*p.f,dmg:big?280:80,big,c:0})}}
 else if((p.m=='rain'?(!p.lastWhipHit||c-p.lastWhipHit>=8):!p.hit)&&c>su&&c<=su+ac){const dx=(e.x-p.x)*p.f,low=fl.includes('low'),dy=e.y-p.y;
 if(dx>-40&&dx<reach&&Math.abs(dy)<(fl.includes('up')?320:200)&&!(e.y<40&&e.low&&!low&&!fl.includes('air')&&p.y==0&&p.m[1]=='p')){p.hit=true;if(p.m=='rain')p.lastWhipHit=c;damage(p,e,dmg,fl);if(fl.includes('pull'))e.x+=(p.x-e.x)*.22}}
 if(p.st=='atk'&&p.c>=su+ac+rc){p.lastWhipHit=0;set(p,'idle')}}
@@ -741,7 +741,7 @@ const over=msg.includes('胜')||msg=='平局'||msg=='K.O.';
 const sq=P.find(p=>p.seq);if(sq&&!over){seqStep(sq);return}
 if(!over){step(P[0],P[1]);step(P[1],P[0]);timer--;teamStep();frogFx();}else P.forEach(p=>{if(p.st=='down'){p.c++;p.x+=p.vx;p.vx*=.9;if(p.y>0||p.vy>0){p.y=Math.max(0,p.y+p.vy);p.vy-=1.15}}});
 const[a,b]=P,dx=b.x-a.x;if(Math.abs(dx)<120&&Math.abs(a.y-b.y)<150&&a.st!='roll'&&b.st!='roll'&&a.st!='down'&&b.st!='down'){const push=(120-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push}
-shots=shots.filter(s=>{s.x+=s.v;s.c++;const e=P[1-s.o.i];if(!over&&Math.abs(e.x-s.x)<(s.big?150:80)&&e.y<(s.big?300:170)&&!['down','up','roll'].includes(e.st)){damage(s.o,e,s.dmg,s.big?'super':'');return false}return s.x>-200&&s.x<1480});
+shots=shots.filter(s=>{s.x+=s.v;s.c++;const e=P[1-s.o.i];if(!over&&!(s.ph&&s.c<12)&&Math.abs(e.x-s.x)<(s.big?150:80)&&e.y<(s.big?300:170)&&!['down','up','roll'].includes(e.st)){damage(s.o,e,s.dmg,s.big?'super':'');return false}return s.x>-200&&s.x<1480});
 if(!over&&(P[0].hp<=0||P[1].hp<=0||timer<=0))teamKO();}
 const NAME=p=>p.n=='akito'?'AKITO JIN':NM(p.n);
 function ptx(s,x,y,sz,col,al='left'){g.font=sz+'px "Press Start 2P",monospace';g.textAlign=al;g.lineWidth=5;g.strokeStyle='#14103c';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
