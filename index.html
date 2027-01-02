@@ -899,12 +899,14 @@ function cut(){if(src){try{src.stop()}catch(e){}src=null}}
 function stop(){cut();end=0;key='';hold=false;q=[]}
 function say(k){if(mute)return;au();if(!AC)return;cut();if(typeof stopVoice=='function')stopVoice();
  key=k;const my=end=now()+L[k]*1000+250;
- load(k).then(b=>{if(end!=my||!b)return;src=AC.createBufferSource();src.buffer=b;const v=AC.createGain();v.gain.value=k=='lei_intro'?1:1.4;src.connect(v);v.connect(AC.destination);src.start()}).catch(()=>{})}
+ bgmSync();
+ load(k).then(b=>{if(end!=my||!b)return;src=AC.createBufferSource();src.buffer=b;const v=AC.createGain();v.gain.value=k=='lei_intro'?1.2:1.7;src.connect(v);v.connect(AC.destination);src.start();end=now()+L[k]*1000+350}).catch(()=>{})}
+const bs=bgmSync;bgmSync=function(){if(gate()){if(!bgm.paused)bgm.pause();return}bs()};
 function shout(k){if(!busy()&&now()>cool){cool=now()+7000;say(k)}}
-const pv=playVoice;playVoice=function(n,k){if(!V.includes(n))return pv(n,k);
+const pv=playVoice;playVoice=function(n,k){if(!V.includes(n))return gate()?void 0:pv(n,k);
  if(k=='win'||gate())return;
  if(n=='91'){if(k=='fire'||k=='dp'||k=='sup')return say('91_'+k);if(Math.random()<.5)shout('91_whip')}
- else say(k=='sup'?'quan_sup':'quan_atk')};
+ else if(k=='sup')say('quan_sup');else if(k=='fire'||k=='dp')say('quan_atk')};
 const st=start;start=function(){stop();const list=[];
  if(!mute){const a=playerTeam[0],b=cpuTeam[0];
   if(a=='quan')list.push('quan_intro');if(a=='lei')list.push('lei_intro');
@@ -923,7 +925,7 @@ const up=update;update=function(){
  if(pause==1&&(busy()||q.length))return;
  if(win&&koT==50&&gate()&&key.endsWith('lose')){t++;return}
  up();
- const p=P.find(p=>V.includes(p.n));if(p){const m=p.st=='atk'?p.m:'';if(m&&m!=last&&/^(hk|hp)$/.test(m)&&Math.random()<.2)shout(p.n=='91'?'91_whip':'quan_atk');last=m}};
+ const p=P.find(p=>V.includes(p.n));if(p){const m=p.st=='atk'?p.m:'';if(m&&m!=last&&/^(hk|hp)$/.test(m)&&p.n=='91'&&Math.random()<.2)shout('91_whip');last=m}};
 quitGame.addEventListener('click',stop);
 })()
 </script>
