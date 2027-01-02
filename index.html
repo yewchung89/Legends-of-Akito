@@ -905,7 +905,7 @@ const st=start;start=function(){stop();const an=announceRound;const intro=cpuTea
  if(intro)announceRound=()=>{};st();announceRound=an;
  if(intro){au();for(const k in D)load(k);msg='';say91('intro');hold=true}};
 const ko=teamKO;teamKO=function(){ko();const i=P.findIndex(p=>p.n=='91'&&p.st=='down');
- if(i>=0){say91('lose');end=Math.max(end,now()+1800)}
+ if(i>=0){say91('lose')}
  if(win&&win.n=='91'&&(msg.includes('胜')))next='win'};
 const at=annTick;annTick=function(){if(!(busy()&&(key=='win'||key=='lose'||key=='intro')))at()};
 const up=update;update=function(){
@@ -916,10 +916,8 @@ const up=update;update=function(){
  if(win&&koT==50&&busy()&&key=='lose'){t++;return}
  up();
  const p=P.find(p=>p.n=='91');if(p){const m=p.st=='atk'?p.m:'';if(m&&m!=last&&/^(hk|hp)$/.test(m)&&!busy()&&now()>cool&&Math.random()<.2){cool=now()+7000;say91('whip')}last=m}};
-const dr=draw;draw=function(){dr();if(!on||!busy())return;const q=P.find(p=>p.n=='91');
- if(key=='lose'&&q){const k=cv.width/1280,x=Math.max(0,Math.min(1280-576,q.x-288));
-  g.drawImage(cv,x*k,(FL-270)*k,576*k,324*k,0,0,1280,720);g.fillStyle='#000';g.fillRect(0,0,1280,70);g.fillRect(0,650,1280,70)}
- else if(key=='intro'||key=='win'){const im=FACE['91'],s=300+Math.sin(now()/90)*8,x=640-s/2,y=330-s/2;
+const dr=draw;draw=function(){dr();if(!on||!busy())return;
+ if(key=='intro'||key=='win'){const im=FACE['91'],s=300+Math.sin(now()/90)*8,x=640-s/2,y=330-s/2;
   g.fillStyle='#000a';g.fillRect(0,150,1280,360);if(im&&im.complete)g.drawImage(im,x,y,s,s);g.strokeStyle='#ffd35a';g.lineWidth=8;g.strokeRect(x,y,s,s)}};
 quitGame.addEventListener('click',stop);
 })()</script>
